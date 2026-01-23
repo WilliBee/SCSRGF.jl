@@ -6,28 +6,29 @@
 
 SCSRGF.jl implements the SC-SRGF algorithm proposed by Cai et al. (2020), which combines subspace randomization, K-nearest neighbor graphs, similarity network fusion, and spectral clustering to achieve robust clustering in high-dimensional spaces.
 
-## Installation
+## Dependencies
 
-```julia
-using Pkg
-Pkg.add("git@github.com:WilliBee/SCSRGF.jl.git")
-```
-
-### Dependencies
-
-The package has minimal dependencies, relying only on Julia's standard library and packages:
+The package has the following dependencies, from Julia's standard library and packages:
 - `SparseArrays`
 - `Random`
 - `Distances`
 - `Statistics`
 
-**Note:** If you're building from source or encounter issues, you may need to manually install the unregistered (for now) following dependencies :
+Unregistered package (as the time of writing)
+- [KNNAdjacency.jl](https://github.com/WilliBee/KNNAdjacency.jl)
+- [AffinityMatrixFusion.jl](https://github.com/WilliBee/AffinityMatrixFusion.jl/)
+- [SpectralClustering.jl](https://github.com/WilliBee/SpectralClustering.jl/tree/kmeansninit#)
+
+**Note:** If you're building from source or encounter issues, you would need to manually install the unregistered dependencies before installing SCSRGF.jl
+
+## Installation
 
 ```julia
 using Pkg
-Pkg.add("git@github.com:WilliBee/KNNAdjacency.jl.git")
-Pkg.add("git@github.com:WilliBee/AffinityMatrixFusion.jl.git")
-Pkg.add("git@github.com:WilliBee/SpectralClustering.jl.git")
+Pkg.add(url="git@github.com:WilliBee/KNNAdjacency.jl.git")
+Pkg.add(url="git@github.com:WilliBee/AffinityMatrixFusion.jl.git")
+Pkg.add(url="git@github.com:WilliBee/SpectralClustering.jl.git", rev="kmeansninit")
+Pkg.add(url="git@github.com:WilliBee/SCSRGF.jl.git")
 ```
 
 ## Quick Start
@@ -75,6 +76,9 @@ This approach is particularly effective for:
 
 ```julia
 using SCSRGF
+using Random
+
+X = randn(100, 1000)
 
 # Default configuration
 model = SCSRGFConfig(n_clusters=3)
@@ -87,6 +91,9 @@ labels = predict(model, X)  # X: features × samples
 using SCSRGF
 using StableRNGs
 using Distances
+using Random
+
+X = randn(100, 1000)
 
 config = SCSRGFConfig(
     knn=10,                    # More neighbors = smoother graphs
@@ -99,8 +106,8 @@ config = SCSRGFConfig(
     rng=StableRNG(123)
 )
 
-# Use custom distance metric (e.g., Manhattan)
-labels = predict(config, X, metric=Manhattan())
+# Use custom distance metric (e.g., CosineDist)
+labels = predict(config, X, metric=CosineDist())
 ```
 
 ### Determining the Number of Clusters
@@ -108,18 +115,24 @@ labels = predict(config, X, metric=Manhattan())
 For unknown `n_clusters`, use the silhouette method or eigengap heuristic:
 
 ```julia
+using SCSRGF
 using Clustering
+using Random
+using Statistics
+using Distances
+
+X = randn(100, 1000)
 
 # Try different values of n_clusters
-silhouettes = []
+silhouettes_array = []
 for k in 2:10
     config = SCSRGFConfig(n_clusters=k, n_similarities=10, knn=5)
     labels = predict(config, X)
-    score = silhouettes(labels, X, Euclidean())
-    push!(silhouettes, mean(score))
+    score = silhouettes(labels, X, metric=Euclidean())
+    push!(silhouettes_array, mean(score))
 end
 
-best_k = argmax(silhouettes) + 1
+best_k = argmax(silhouettes_array) + 1
 ```
 
 ## API Reference
@@ -178,12 +191,12 @@ See the `benchmark` folder for a comparison with the original paper.
 ## Testing
 
 ```bash
-julia --project=. 'using Pkg; Pkg.test()'
+julia --project=. -e 'using Pkg; Pkg.test()'
 ```
 
 ```bash
 # Multi-threading
-julia --project=. --threads=10 'using Pkg; Pkg.test()'
+julia --project=. --threads=10 -e 'using Pkg; Pkg.test()'
 ```
 
 ## Reference and Acknowledgments
@@ -225,7 +238,7 @@ Pkg.instantiate()
 Run tests:
 
 ```bash
-julia --project=. 'using Pkg; Pkg.test()'
+julia --project=. -e 'using Pkg; Pkg.test()'
 ```
 
 ## License

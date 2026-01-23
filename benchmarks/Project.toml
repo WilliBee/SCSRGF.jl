@@ -11,4 +11,4 @@ ScientificTypes = "321657f4-b219-11e9-178b-2701a2544e81"
 StableRNGs = "860ef19b-820b-49d6-a774-d7a799459cd3"
 
 [sources]
-SCSRGF = {url = "git@github.com:WilliBee/SCSRGF.jl.git"}
+SCSRGF = {path = ".."}

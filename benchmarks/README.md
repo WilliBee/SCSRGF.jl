@@ -105,8 +105,7 @@ Average execution time across 20 runs (paper and our benchmark are ran on differ
 ### Prerequisites
 
 ```julia
-using Pkg
-Pkg.instantiate()  # Install dependencies
+julia --project=benchmarks -e 'using Pkg; Pkg.instantiate()'
 ```
 
 ### Full Benchmark Suite
@@ -114,7 +113,7 @@ Pkg.instantiate()  # Install dependencies
 Evaluate on all 11 datasets from the original paper:
 
 ```bash
-julia --project=. benchmark_paper.jl
+julia --project=benchmarks benchmarks/benchmark_paper.jl
 ```
 
 ## Experimental Setup
