@@ -113,7 +113,7 @@ julia --project=benchmarks -e 'using Pkg; Pkg.instantiate()'
 Evaluate on all 11 datasets from the original paper:
 
 ```bash
-julia --project=benchmarks benchmarks/benchmark_paper.jl
+julia --project=benchmarks --threads=10 benchmarks/benchmark_paper.jl
 ```
 
 ## Experimental Setup
@@ -169,6 +169,6 @@ If you use these benchmark results, please cite the original SC-SRGF paper:
 Benchmark results were obtained on:
 - **Hardware**: MacBook Pro M4 (10 CPU cores / 10 GPU cores)
 - **Julia**: 1.10
-- **Threads**: 10 (multi-threading enabled for KNN graph construction)
+- **Threads**: 10 (multi-threading on 4 performance cores + 6 efficiency cores)
 
 **Note:** The original paper was likely run on different hardware, so timing comparisons should be considered relative rather than absolute. Your results may vary depending on hardware and Julia version.
