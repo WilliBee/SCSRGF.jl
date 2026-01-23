@@ -1,10 +1,31 @@
 name = "SCSRGF"
 uuid = "99d95a8e-4ad9-495c-a067-681dcf97e208"
+version = "0.1.0"
 authors = ["William Beng (WilliBee)"]
-version = "1.0.0-DEV"
+
+[deps]
+AffinityMatrixFusion = "6dcd7e49-5bb7-41de-92ee-6e69b0faa541"
+Distances = "b4f34e82-e78d-54a5-968a-f98e89d6e8f7"
+KNNAdjacency = "510a8c70-b503-41dc-a313-50db0282f6d9"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
+SpectralClustering = "a9453432-0461-11e9-1276-9b1ac3d3d0c6"
+Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
+
+[sources]
+KNNAdjacency = {url = "git@github.com:WilliBee/KNNAdjacency.jl.git"}
+AffinityMatrixFusion = {url = "git@github.com:WilliBee/AffinityMatrixFusion.jl.git"}
+SpectralClustering = {url = "git@github.com:WilliBee/SpectralClustering.jl.git"}
 
 [compat]
-julia = "1.10.10"
+AffinityMatrixFusion = "0.1"
+Distances = "0.10"
+KNNAdjacency = "0.1"
+Random = "1.11"
+SparseArrays = "1.12"
+SpectralClustering = "0.1"
+Statistics = "1.11"
+julia = "1.10"
 
 [extras]
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
