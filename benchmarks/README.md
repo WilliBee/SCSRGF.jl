@@ -148,6 +148,40 @@ Each algorithm is run **20 times** with different random seeds. We report mean �
 
 These provide simple baselines to demonstrate the value of the subspace-based approach.
 
+
+## Addoitional Tests : MLJ Hyperparameter Optimization
+
+Automated hyperparameter tuning using TreeParzen (TPE) optimization via the MLJ ecosystem:
+
+```bash
+julia --project=benchmarks --threads=10 benchmarks/mlj_hyperparameter_optimization.jl
+```
+
+This script performs dataset-specific hyperparameter optimization, exploring:
+- `n_similarities` ∈ [10, 30]: Number of random feature subspaces
+- `n_clusters` ∈ [2, 30]: Number of output clusters
+- `sampling_ratio` ∈ [0.2, 0.8]: Fraction of features per subspace
+
+Each hyperparameter configuration is evaluated 20 times to account for the algorithm's stochasticity, and the best configuration is validated with 10 independent runs.
+
+#### Table 4: Best MLJ-Tuned Hyperparameters and ARI
+
+| ID    | Dataset           | Paper SC-SRGF ARI   | SC-SRGF ARI (fixed params) | Best ARI (mean ± std) | n_similarities | sampling_ratio | n_clusters |
+| ----- | ----------------- | ------------------- | -------------------------- | --------------------- | -------------- | -------------- | ---------- |
+| DS-1  | Armstrong-2002-v1 | 0.578 ± 0.181       | 0.205 ± 0.040             | 0.304 ± 0.079         | 22             | 0.2            | 5          |
+| DS-2  | Chowdary-2006     | 0.916 ± 0.015       | 0.898 ± 0.017             | 0.913 ± 0.018         | 21             | 0.8            | 2          |
+| DS-3  | Golub-1999-v2     | 0.844 ± 0.047       | 0.839 ± 0.036             | 0.870 ± 0.035         | 20             | 0.8            | 3          |
+| DS-4  | ALIZADEH-2000-V2  | 0.947 ± 0.000       | 0.984 ± 0.025             | 0.979 ± 0.027         | 22             | 0.5            | 3          |
+| DS-5  | ALIZADEH-2000-V3  | 0.427 ± 0.005       | 0.465 ± 0.006             | 0.546 ± 0.038         | 23             | 0.6            | 5          |
+| DS-6  | Bittner-2000      | 0.047 ± 0.036       | 0.001 ± 0.017             | 0.158 ± 0.048         | 18             | 0.4            | 3          |
+| DS-7  | Bredel-2005       | 0.404 ± 0.122       | 0.461 ± 0.000             | 0.727 ± 0.034         | 30             | 0.6            | 2          |
+| DS-8  | GARBER-2001       | 0.128 ± 0.024       | 0.257 ± 0.014             | 0.318 ± 0.021         | 11             | 0.4            | 3          |
+| DS-9  | Khan-2001         | 0.860 ± 0.011       | 0.902 ± 0.055             | 0.913 ± 0.015         | 30             | 0.6            | 4          |
+| DS-10 | Binary-Alpha (BA) | 0.327 ± 0.008       | 0.329 ± 0.010             | 0.317 ± 0.008         | 12             | 0.8            | 20         |
+| DS-11 | COIL-20           | 0.744 ± 0.002       | 0.788 ± 0.014             | 0.800 ± 0.016         | 24             | 0.3            | 20         |
+
+**Note:** The "Paper SC-SRGF ARI" and "SC-SRGF ARI (fixed params)" columns are reference values from Table 2, showing results from the original paper and the Julia implementation with fixed parameters, respectively.
+
 ## Citation
 
 If you use these benchmark results, please cite the original SC-SRGF paper:
