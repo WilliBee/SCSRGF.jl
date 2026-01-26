@@ -5,13 +5,9 @@ using StableRNGs
 using CategoricalArrays
 using Printf
 using Statistics
-using OpenML
 using Random
 using Distances
 using Statistics
-using DataFrames
-using ScientificTypes
-using CategoricalArrays
 
 const SEED = 15
 
@@ -19,32 +15,7 @@ println("=" ^ 80)
 println("SCSR-GF Benchmark: Julia Clustering Algorithms Comparison")
 println("=" ^ 80)
 
-function load_openml_dataset(id::Int; standardize::Bool=false)
-    df = OpenML.load(id) |> DataFrame
-    df = coerce(df, autotype(df))
-
-    # Find target column by looking for common names
-    target_col = findfirst(c -> lowercase(String(c)) in ["target", "label", "class", "y"], names(df))
-
-    X = Matrix{Float64}(df[:, Not(target_col)])
-    y = categorical(df[:, target_col]) .|> levelcode
-
-    # Standardize if requested
-    if standardize
-        X = (X .- mean(X, dims=2)) ./ max.(std(X, dims=2), 1e-8)
-    end
-
-    d, n = size(X)
-    n_classes = length(unique(y))
-
-    Dict(
-        "X" => X,
-        "y" => y,
-        "n_samples" => n,
-        "n_features" => d,
-        "n_classes" => n_classes
-    )
-end
+include("datasetloader.jl")
 
 function adjusted_rand_index(labels1, labels2)
     ari, _ = randindex(labels1, labels2)
@@ -103,24 +74,9 @@ function run_scsrgf(X, n_clusters; knn=5, n_similarities=20, sampling_ratio=0.5,
     return predict(config, X)
 end
 
-# Dataset configurations: (dataset_id, name, n_clusters, n_sim, sampling_ratio)
-DATASETS = [
-    (46775, "Armstrong-2002-v1"),
-    (46778, "Chowdary-2006"),
-    (46780, "Golub-1999-v2"),
-    (46773, "ALIZADEH-2000-V2"),
-    (46774, "ALIZADEH-2000-V3"),
-    (46776, "Bittner-2000"),
-    (46777, "Bredel-2005"),
-    (46779, "GARBER-2001"),
-    (46781, "Khan-2001"),
-    (46782, "Binary-Alpha (BA)"),
-    (46783, "COIL-20"),   
-]
-
 results = []
 
-for (dataset_id, dataset_name) in DATASETS
+for (dataset_id, dataset_name) in DatasetLoader.DATASETS
     n_sim = 20
     sampling_ratio = 0.5
 
@@ -129,7 +85,7 @@ for (dataset_id, dataset_name) in DATASETS
     println("=" ^ 80)
 
     # Load dataset
-    dataset = load_openml_dataset(dataset_id; standardize=false)
+    dataset = DatasetLoader.load_openml_dataset(dataset_id; standardize=false)
 
     # Get data in correct format (features × samples)
     X = dataset["X"]'
@@ -309,37 +265,4 @@ if !isempty(results)
         println(@sprintf("%-20s %10.2f ms %10.2f ms %10.2f ms",
                 name_short, r.km_time, r.kmd_time, r.scsrgf_time))
     end
-
-    # Compute overall statistics
-    println("\n", "=" ^ 80)
-    println("Overall Statistics:")
-    println("  Mean ARI - K-means:   ", round(mean([r.km_ari for r in results]), digits=3))
-    println("  Mean ARI - K-medoids:", round(mean([r.kmd_ari for r in results]), digits=3))
-    println("  Mean ARI - SCSR-GF:  ", round(mean([r.scsrgf_ari for r in results]), digits=3))
-    println("  Mean NMI - K-means:   ", round(mean([r.km_nmi for r in results]), digits=3))
-    println("  Mean NMI - K-medoids:", round(mean([r.kmd_nmi for r in results]), digits=3))
-    println("  Mean NMI - SCSR-GF:  ", round(mean([r.scsrgf_nmi for r in results]), digits=3))
-    println("  Mean Time - K-means:  ", round(mean([r.km_time for r in results]), digits=2), " ms")
-    println("  Mean Time - K-medoids:", round(mean([r.kmd_time for r in results]), digits=2), " ms")
-    println("  Mean Time - SCSR-GF: ", round(mean([r.scsrgf_time for r in results]), digits=2), " ms")
-
-    # Find best algorithm per dataset
-    println("\n", "=" ^ 80)
-    println("Best Algorithm per Dataset (by ARI):")
-    for r in results
-        best_ari = max(r.km_ari, r.kmd_ari, r.scsrgf_ari)
-        best_name = if best_ari == r.km_ari
-            "K-means"
-        elseif best_ari == r.kmd_ari
-            "K-medoids"
-        else
-            "SCSR-GF"
-        end
-        name_short = r.dataset_name[1:min(25, length(r.dataset_name))]
-        println(@sprintf("  %-25s: %s (ARI=%.3f)", name_short, best_name, best_ari))
-    end
 end
-
-println("\n", "=" ^ 80)
-println("Benchmark completed!")
-println("=" ^ 80)
